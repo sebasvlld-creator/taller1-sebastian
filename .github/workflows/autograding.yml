@@ -1,0 +1,40 @@
+name: Autograding Taller 1
+
+# Se ejecuta automáticamente cada vez que el estudiante hace "git push"
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  autograde:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código del estudiante
+        uses: actions/checkout@v4
+
+      - name: Instalar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Compilar
+        run: javac Main.java
+
+      - name: "Caso 1 (alto=2.55, ancho=4.0, precio=1200)"
+        run: |
+          RESULTADO=$(printf "2.55\n4.0\n1200\n" | java Main)
+          echo "$RESULTADO"
+          echo "$RESULTADO" | grep -q "550800" && echo "PASA" || (echo "FALLA: se esperaba 550800" && exit 1)
+
+      - name: "Caso 2 (alto=3.0, ancho=5.0, precio=1500)"
+        run: |
+          RESULTADO=$(printf "3.0\n5.0\n1500\n" | java Main)
+          echo "$RESULTADO"
+          echo "$RESULTADO" | grep -q "1012500" && echo "PASA" || (echo "FALLA: se esperaba 1012500" && exit 1)
+
+      - name: "Caso 3 (alto=2.2, ancho=3.3, precio=1000)"
+        run: |
+          RESULTADO=$(printf "2.2\n3.3\n1000\n" | java Main)
+          echo "$RESULTADO"
+          echo "$RESULTADO" | grep -q "327000" && echo "PASA" || (echo "FALLA: se esperaba 327000" && exit 1)
